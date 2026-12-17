@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: #eee7dc;
+  background: #171715;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 46rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem 2rem; }
+header { margin-bottom: 1.75rem; }
+.game { color: #cfb47d; margin: 0; }
+h1 { font: 600 clamp(2.6rem, 8vw, 4rem)/1.1 Georgia, serif; margin: .25rem 0 .75rem; }
+.intro, footer, .result p { color: #c9c1b4; }
+.intro { max-width: 37rem; margin: 0; }
+kbd { border: 1px solid #6b6354; border-radius: .25rem; padding: .08rem .3rem; }
+
+form, .result {
+  background: #22211e;
+  border: 1px solid #534a3a;
+  border-radius: .65rem;
+  padding: clamp(1rem, 4vw, 1.6rem);
+}
+label { display: block; font-weight: 650; margin-bottom: .5rem; }
+textarea {
+  display: block;
+  min-height: 12rem;
+  width: 100%;
+  resize: vertical;
+  background: #161614;
+  color: inherit;
+  border: 1px solid #625746;
+  border-radius: .35rem;
+  padding: .8rem;
+  font: .9rem/1.55 Consolas, monospace;
+}
+button {
+  margin-top: 1rem;
+  border: 0;
+  border-radius: .35rem;
+  background: #dbb977;
+  color: #221a0d;
+  padding: .65rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover:enabled { background: #efd29a; }
+button:disabled { opacity: .65; cursor: default; }
+:focus-visible { outline: 2px solid #f6cf84; outline-offset: 3px; }
+#status:empty { display: none; }
+#status { margin: .7rem 0 0; color: #f0c4aa; }
+
+.result { margin-top: 1rem; border-color: #786347; }
+.result p { margin: 0; overflow-wrap: anywhere; }
+.result h2 { font-size: 1rem; margin: .25rem 0; }
+output { display: block; color: #f3ce88; font-size: clamp(1.65rem, 5vw, 2.45rem); font-weight: 700; }
+details { border-top: 1px solid #534a3a; margin-top: 1rem; padding-top: .75rem; }
+summary { cursor: pointer; }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+footer { font-size: .85rem; margin-top: 1.5rem; }
+footer p { margin: .28rem 0; }

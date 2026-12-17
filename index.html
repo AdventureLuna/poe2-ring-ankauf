@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Ringankauf · Path of Exile 2</title>
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./seite.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="game">Path of Exile 2</p>
+      <h1>Ringankauf</h1>
+      <p class="intro">Kopiere einen Ring im Spiel mit <kbd>Strg</kbd> + <kbd>C</kbd> und füge den vollständigen Gegenstandstext hier ein.</p>
+    </header>
+    <form id="ring-form">
+      <label for="item">Gegenstandstext</label>
+      <textarea id="item" rows="10" maxlength="16000" spellcheck="false" autocapitalize="off"
+        placeholder="Gegenstandsklasse: Ringe"></textarea>
+      <button id="submit" disabled>Preis berechnen</button>
+      <p id="status" role="status">Preismodell wird geladen …</p>
+      <noscript>Bitte aktiviere JavaScript, um den Preis zu berechnen.</noscript>
+    </form>
+    <section id="result" class="result" aria-live="polite" hidden>
+      <p id="ring-name"></p>
+      <h2>Geschätzter Ankaufspreis</h2>
+      <output id="price" for="item"></output>
+      <p>70&nbsp;% der Modellschätzung, auf ganze Sphären abgerundet.</p>
+      <details>
+        <summary>Berücksichtigte Werte</summary>
+        <dl id="stats"></dl>
+      </details>
+    </section>
+    <footer>
+      <p id="rates"></p>
+      <p>Der Gegenstandstext bleibt in deinem Browser.</p>
+    </footer>
+  </main>
+</body>
+</html>
