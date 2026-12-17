@@ -68,6 +68,16 @@ function value(text) {
   return Number(text.replace(',', '.'))
 }
 
+function modifierLines(sections) {
+  const properties = /^(?:anforderungen?|benötigt|stufe|level|gegenstandsstufe|qualität(?: \([^)]*\))?|fassungen|sockel|anmerkung|notiz|verderbnis|katalysator|ilvl)\s*:/i
+  const flags = /^(?:nicht identifiziert|unidentifiziert|gespiegelt|verderbt|verdorben|korrumpiert|entweiht|besudelt|synthetisiert|splitternd)$/i
+  return sections.flatMap(section => {
+    const lines = section.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+    if (/^(?:anforderungen?|benötigt)\s*:/i.test(lines[0] ?? '')) return []
+    return lines.filter(line => !properties.test(line) && !flags.test(line))
+  })
+}
+
 export function parseRing(text) {
   const [header, ...sections] = text.normalize('NFC').trim().split(/^\s*-{8,}[ \t]*$/m)
   const [itemClass, rarity, ...name] = header.trim().split(/\r?\n/).map(line => line.trim())
@@ -80,7 +90,8 @@ export function parseRing(text) {
     stats[key] += value(amount)
     recognized.add(key)
   }
-  for (const raw of sections.join('\n').split(/\r?\n/)) {
+  const affixes = modifierLines(sections)
+  for (const raw of affixes) {
     const line = raw.trim().toLowerCase().replace(/\s+/g, ' ')
       .replace(/[−–—]/g, '-').replace(range, '').replace(/(?:\s+\([^()]+\))+$/, '')
     let match
@@ -106,10 +117,7 @@ export function parseRing(text) {
       }
     }
   }
-  if (!recognized.size) {
-    throw new Error('Der Ring enthält keine Werte, die das Preismodell berücksichtigen kann.')
-  }
-  return {name: name.filter(Boolean).join(' · '), stats, recognized}
+  return {name: name.filter(Boolean).join(' · '), stats, recognized, affixes}
 }
 
 export function predict(model, stats, now = Date.now()) {

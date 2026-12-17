@@ -24,7 +24,7 @@ form, .result {
 label { display: block; font-weight: 650; margin-bottom: .5rem; }
 textarea {
   display: block;
-  min-height: 12rem;
+  min-height: 5rem;
   width: 100%;
   resize: vertical;
   background: #161614;
@@ -54,6 +54,9 @@ button:disabled { opacity: .65; cursor: default; }
 .result { margin-top: 1rem; border-color: #786347; }
 .result p { margin: 0; overflow-wrap: anywhere; }
 .result h2 { font-size: 1rem; margin: .25rem 0; }
+.result h3 { font-size: 1rem; margin: 1rem 0 .25rem; }
+#affixes { margin: 0; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+#affixes li + li { margin-top: .2rem; }
 output { display: block; color: #f3ce88; font-size: clamp(1.65rem, 5vw, 2.45rem); font-weight: 700; }
 details { border-top: 1px solid #534a3a; margin-top: 1rem; padding-top: .75rem; }
 summary { cursor: pointer; }
