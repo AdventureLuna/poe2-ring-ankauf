@@ -1,0 +1,10 @@
+{
+  "added_phys": 15,
+  "life": 90,
+  "rarity": 12,
+  "fire_res": 75,
+  "cold_res": 10,
+  "lightning_res": 10,
+  "chaos_res": 15,
+  "league_age_days": 7
+}
