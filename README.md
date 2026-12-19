@@ -152,6 +152,6 @@ The browser and original Python model were verified to agree on all 705 exported
 Model artifact SHA-256:
 
 - `model/ring_price_model_v6.joblib`: `13fc0ba6a2fbbb61484425292ff49e5676a1862a68d2ecf767932a40a5df37a9`
-- `modell-v6.json`: `965698f35eb1f512778a15fdfa50b9af99b5d61820845a5517ae888ffbbc651a`
+- `modell-v6.json`: `64958c471c433b6dc1cc996db9f6e7e1456c01393d2855b775ae283f61cedd36`
 
 The previous V5 artifacts are also available as [modell-v5.json](modell-v5.json) and [model/ring_price_model_v5.joblib](model/ring_price_model_v5.joblib).
