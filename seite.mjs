@@ -1,4 +1,4 @@
-import {buyPrice, parseRing, predict, STAT_LABELS} from './rechner.mjs?v=2'
+import {buyPrice, parseRing, predict, STAT_LABELS} from './rechner.mjs?v=3'
 
 const form = document.querySelector('#ring-form')
 const item = document.querySelector('#item')
@@ -9,7 +9,7 @@ const format = new Intl.NumberFormat('de-DE', {maximumFractionDigits: 3})
 
 async function loadModel() {
   try {
-    const response = await fetch('./modell-v6.json')
+    const response = await fetch('./modell-v7.json')
     if (!response.ok) throw new Error()
     const model = await response.json()
     document.querySelector('#rates').textContent =

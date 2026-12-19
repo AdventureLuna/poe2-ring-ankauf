@@ -131,14 +131,14 @@ export function predict(model, stats, now = Date.now()) {
     const hidden = index < model.layers.length - 1
     values = layer.biases.map((bias, column) => {
       const weighted = values.reduce((total, value, row) => total + value * layer.weights[row][column], bias)
-      return hidden ? Math.tanh(weighted) : weighted
+      return hidden ? (model.activation === 'relu' ? Math.max(0, weighted) : Math.tanh(weighted)) : weighted
     })
   }
   return Math.exp(values[0])
 }
 
-export function buyPrice(model, micromirrors) {
-  const divines = micromirrors * 0.7 * model.divPerMirror / 1_000_000
+export function buyPrice(model, prediction) {
+  const divines = (model.targetUnit === 'divines' ? prediction : prediction * model.divPerMirror / 1_000_000) * 0.7
   return divines >= 1
     ? {amount: Math.floor(divines), currency: 'div'}
     : {amount: Math.floor(divines * model.exPerDiv), currency: 'ex'}
