@@ -1,4 +1,4 @@
-"""Use the published V5 Python bundle without any desktop tracker dependencies."""
+"""Use the published V6 Python bundle without any desktop tracker dependencies."""
 from datetime import datetime, timezone
 from functools import lru_cache
 import argparse
@@ -10,19 +10,20 @@ import joblib
 from .english_features import DEFAULT_LEAGUE_START, FEATURE_COLUMNS, ring_features
 
 
-MODEL_FILE = Path(__file__).with_name('ring_price_model_v5.joblib')
+MODEL_VERSION = 'V6'
+MODEL_FILE = Path(__file__).with_name(f'ring_price_model_{MODEL_VERSION.lower()}.joblib')
 
 
 @lru_cache(maxsize=1)
 def load_model():
     bundle = joblib.load(MODEL_FILE)
-    if tuple(bundle['feature_columns']) != FEATURE_COLUMNS or bundle['model_version'] != 'V5':
+    if tuple(bundle['feature_columns']) != FEATURE_COLUMNS or bundle['model_version'] != MODEL_VERSION:
         raise ValueError('Incompatible model bundle')
     return bundle['model']
 
 
 def predict_micromirrors(features, now=None):
-    """Return V5's full estimated price for a mapping of raw modifier values."""
+    """Return the full estimated price for a mapping of raw modifier values."""
     unknown = set(features) - set(FEATURE_COLUMNS)
     if unknown:
         raise ValueError(f'Unknown input features: {sorted(unknown)}')
@@ -44,7 +45,7 @@ def main():
         parser.error('--at requires a timezone')
     features = (json.loads(args.features.read_text(encoding='utf-8-sig')) if args.features
                 else ring_features(args.english_ring.read_text(encoding='utf-8-sig')))
-    print(json.dumps({'model_version': 'V5', 'price_micromirrors': predict_micromirrors(features, args.at)}))
+    print(json.dumps({'model_version': MODEL_VERSION, 'price_micromirrors': predict_micromirrors(features, args.at)}))
 
 
 if __name__ == '__main__':

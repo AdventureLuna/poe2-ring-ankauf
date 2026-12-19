@@ -1,14 +1,14 @@
-# PoE 2 Ringankauf / V5 price model
+# PoE 2 Ringankauf / V6 price model
 
-The [German ring purchase calculator](https://adventureluna.github.io/poe2-ring-ankauf/) is a static GitHub Pages application. It runs the V5 network locally in the browser to estimate the full price of a ring, then displays a rounded 70% purchase offer. This repository contains the complete fitted model in both portable JSON and native Python formats.
+The [German ring purchase calculator](https://adventureluna.github.io/poe2-ring-ankauf/) is a static GitHub Pages application. It runs the V6 network locally in the browser to estimate the full price of a ring, then displays a rounded 70% purchase offer. This repository contains the complete fitted model in both portable JSON and native Python formats.
 
 ## Repository map
 
 | File | Purpose |
 |---|---|
-| [modell-v5.json](modell-v5.json) | Complete fitted V5 model, feature order, imputation, scaler, network weights and biases, fixed site rates and league start |
+| [modell-v6.json](modell-v6.json) | Complete fitted V6 model, feature order, imputation, scaler, network weights and biases, fixed site rates and league start |
 | [rechner.mjs](rechner.mjs) | German item-text parser, feature aggregation, network inference and purchase price conversion |
-| [model/ring_price_model_v5.joblib](model/ring_price_model_v5.joblib) | Original scikit-learn V5 model bundle, identical to the model exported for the website |
+| [model/ring_price_model_v6.joblib](model/ring_price_model_v6.joblib) | Original scikit-learn V6 model bundle, identical to the model exported for the website |
 | [model/predict.py](model/predict.py) | Standalone Python API and CLI for full-price inference |
 | [model/english_features.py](model/english_features.py) | English item parser copied from the original dataset exporter |
 | [model/requirements.txt](model/requirements.txt) | Python inference dependency versions |
@@ -23,7 +23,7 @@ No dependencies are necessary. Run the following in Node.js from the repository 
 import {readFileSync} from 'node:fs'
 import {parseRing, predict, buyPrice} from './rechner.mjs'
 
-const model = JSON.parse(readFileSync('modell-v5.json', 'utf8'))
+const model = JSON.parse(readFileSync('modell-v6.json', 'utf8'))
 const germanItemText = readFileSync('ring.txt', 'utf8')
 const ring = parseRing(germanItemText)
 const micromirrors = predict(model, ring.stats)
@@ -54,7 +54,7 @@ from model.predict import predict_micromirrors
 features = ring_features(open("ring.txt", encoding="utf-8").read())
 price = predict_micromirrors(features)
 
-bundle = joblib.load("model/ring_price_model_v5.joblib")
+bundle = joblib.load("model/ring_price_model_v6.joblib")
 # An explicitly fixed league age makes predictions reproducible.
 features["league_age_days"] = 7.0
 row = [features[key] for key in bundle["feature_columns"]]
@@ -63,7 +63,7 @@ price_at_day_7 = bundle["model"].predict([row])[0]
 
 Both interfaces return the full predicted price in micromirrors. The Python helper accepts partial feature mappings, fills absent modifiers with zero, and computes league age from the current time unless you provide it explicitly. Pass `None` for an unknown feature to request the fitted median imputation. Load the joblib file from a trusted source, since joblib uses Python pickle serialization.
 
-The bundled example feature map fixes league age at 7 days and should produce 6976.337400505 micromirrors and a website purchase offer of 5 divine orbs.
+The bundled example feature map fixes league age at 7 days and should produce 5308.764470615 micromirrors and a website purchase offer of 4 divine orbs.
 
 ## Input contract
 
@@ -105,7 +105,7 @@ The league started on 2026-12-11 at 20:00 Germany time (19:00 UTC). Training use
 
 ## Model architecture and JSON format
 
-V5 is a feed-forward MLP regression network.
+V6 is a feed-forward MLP regression network.
 
 - Input: 27 numeric features.
 - Preprocessing: fitted median imputation followed by standardization with `(x - mean) / scale`.
@@ -117,39 +117,41 @@ The JSON contains `features` (ordered names), `imputation`, `mean`, `scale` (arr
 
 ## Price and currency
 
-One mirror is 1,000,000 micromirrors. The published website has fixed conversion rates of 245 exalted orbs per divine orb and 1,100 divine orbs per mirror.
+One mirror is 1,000,000 micromirrors. The published website has fixed conversion rates of 270 exalted orbs per divine orb and 1,300 divine orbs per mirror.
 
 For the full model estimate `p` in micromirrors:
 
-- Full value in divine orbs = `p * 1100 / 1000000`.
-- Full value in exalted orbs = full divine value × 245.
+- Full value in divine orbs = `p * 1300 / 1000000`.
+- Full value in exalted orbs = full divine value × 270.
 - Website purchase offer in divine units = full divine value × 0.70.
 - If the offer is at least 1 div, round it down to a whole divine orb. Otherwise convert the offer to exalted orbs and round down to a whole exalted orb.
 
 The 70% multiplier is applied to the full prediction after inference. It is not part of the neural network.
 
-## V5 training and evaluation
+## V6 training and evaluation
 
-The training snapshot contained 608 recorded sales, of which the earliest 100 by sale time were excluded. V5 was fitted on the remaining 508 sales. Sale prices were stored in micromirrors using the applicable exchange rates at the time of detection. Time to sell measures from the most recent recorded price change or the initial listing confirmation to detected sale. For sales below one hour, the training target was adjusted by multiplying by `1.10 + 0.10 * (1 - seconds / 3600)`. For longer sales and missing durations the original price was used. This applied to 109 training targets.
+The training snapshot contained 705 recorded sales, of which the earliest 100 by sale time were excluded. V6 was fitted on the remaining 605 sales. Sale prices were stored in micromirrors using the applicable exchange rates at the time of detection. Time to sell measures from the most recent recorded price change or the initial listing confirmation to detected sale. For sales below one hour, the training target was adjusted by multiplying by `1.10 + 0.10 * (1 - seconds / 3600)`. For longer sales and missing durations the original price was used. This applied to 110 training targets.
 
-Validation used five shuffled grouped folds with seed 42. Groups kept identical modifier vectors together despite different ages. The final deployed model was trained on all 508 included rows.
+Validation used five shuffled grouped folds with seed 42. Groups kept identical modifier vectors together despite different ages. The final deployed model was trained on all 605 included rows.
 
 | Validation metric | Value |
 |---|---:|
-| Mean absolute error | 728.63 micromirrors |
-| Median absolute error | 257.78 micromirrors |
-| Median absolute percentage error | 25.96% |
-| Predictions within 20% of target | 38.39% |
-| Predictions above target | 42.91% |
-| Predictions below target | 57.09% |
-| Median signed percentage error | −5.40% |
-| Final model training mean absolute error | 512.84 micromirrors |
+| Mean absolute error | 965.42 micromirrors |
+| Median absolute error | 424.37 micromirrors |
+| Median absolute percentage error | 33.68% |
+| Predictions within 20% of target | 29.92% |
+| Predictions above target | 44.79% |
+| Predictions below target | 55.21% |
+| Median signed percentage error | −7.32% |
+| Final model training mean absolute error | 552.33 micromirrors |
 
 Original sale rows are stored in the separate local tracker and are not included in this repository. For future training, an equivalent dataset needs the numeric columns above plus `sell_price_micromirrors`, `time_to_sell_seconds`, `sold_at`, and an ID for stable ordering of tied sale timestamps. Apply the documented preprocessing and parameters, validate on grouped folds, and fit the final pipeline on all included rows.
 
-The browser and original Python model were verified to agree on all 608 exported feature rows, with a maximum numerical difference of approximately 2.4e-11 micromirrors.
+The browser and original Python model were verified to agree on all 705 exported feature rows, with a maximum numerical difference of approximately 4.4e-11 micromirrors.
 
 Model artifact SHA-256:
 
-- `model/ring_price_model_v5.joblib`: `8eda582aab188b710cc0e8fecdf1275b4990f0f0d1ade673918902f38c3ff2b6`
-- `modell-v5.json`: `96cd25b0c77675ad0c589995990bd907e50a842823217bfc69e388a601e1f6bd`
+- `model/ring_price_model_v6.joblib`: `13fc0ba6a2fbbb61484425292ff49e5676a1862a68d2ecf767932a40a5df37a9`
+- `modell-v6.json`: `965698f35eb1f512778a15fdfa50b9af99b5d61820845a5517ae888ffbbc651a`
+
+The previous V5 artifacts are also available as [modell-v5.json](modell-v5.json) and [model/ring_price_model_v5.joblib](model/ring_price_model_v5.joblib).
