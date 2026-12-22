@@ -165,3 +165,8 @@ Model artifact SHA-256:
 - `modell-v7.json`: `f52f9d8dc8ae35bd2a22b296337332da27a5771fa36cc2d4032a3f316a6ca9e2`
 
 Previous models remain available as [V6 JSON](modell-v6.json), [V6 Python model](model/ring_price_model_v6.joblib), [V5 JSON](modell-v5.json) and [V5 Python model](model/ring_price_model_v5.joblib).
+
+## Historical trading dataset
+
+[Download the SQLite snapshot and read its schema documentation](history/README.md). It contains sold and active rings, event histories, saved currency values, and materialized price and survival training rows.
+
